@@ -24,12 +24,46 @@ public class DogApiBreedFetcher implements BreedFetcher {
      * @throws BreedNotFoundException if the breed does not exist (or if the API call fails for any reason)
      */
     @Override
-    public List<String> getSubBreeds(String breed) {
-        // TODO Task 1: Complete this method based on its provided documentation
-        //      and the documentation for the dog.ceo API. You may find it helpful
-        //      to refer to the examples of using OkHttpClient from the last lab,
-        //      as well as the code for parsing JSON responses.
-        // return statement included so that the starter code can compile and run.
-        return new ArrayList<>();
+    public List<String> getSubBreeds(String breed) throws BreedNotFoundException {
+        String url = "https://dog.ceo/api/breed/" + breed.toLowerCase() + "/list";
+        Request request = new Request.Builder().url(url).build();
+
+        /*{
+          "message": [
+            "afghan",
+            "basset",
+            "blood",
+            "english",
+            "ibizan",
+            "plott",
+            "walker"
+          ],
+          "status": "success"
+        }
+
+         */
+        try (Response response = client.newCall(request).execute()) {
+            if (!response.isSuccessful() || response.body() == null) {
+                throw new BreedNotFoundException("Failed to fetch data from API");
+            }
+
+            String json = response.body().string();
+            JSONObject obj = new JSONObject(json);
+
+            if (!"success".equals(obj.getString("status"))) {
+                throw new BreedNotFoundException("Breed not found: " + breed);
+            }
+
+            JSONArray subBreeds = obj.getJSONArray("message");
+            List<String> result = new ArrayList<>();
+            for (int i = 0; i < subBreeds.length(); i++) {
+                result.add(subBreeds.getString(i));
+            }
+            return result;
+
+        } catch (Exception e) {
+            throw new BreedNotFoundException("Error: " + e.getMessage());
+        }
     }
+
 }
