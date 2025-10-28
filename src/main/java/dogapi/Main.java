@@ -1,19 +1,25 @@
 package dogapi;
 
+import java.io.IOException;
 import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
-        String breed = "hound";
+        try {
+            String breed = "hound";
 
-        BreedFetcher breedFetcher = new CachingBreedFetcher(new BreedFetcherForLocalTesting());
-        int result = getNumberOfSubBreeds(breed, breedFetcher);
-        System.out.println(breed + " has " + result + " sub breeds");
+            BreedFetcher breedFetcher = new CachingBreedFetcher(new BreedFetcherForLocalTesting());
+            int result = getNumberOfSubBreeds(breed, breedFetcher);
+            System.out.println(breed + " has " + result + " sub breeds");
 
-        breed = "cat";
-        result = getNumberOfSubBreeds(breed, breedFetcher);
-        System.out.println(breed + " has " + result + " sub breeds");
+            breed = "cat";
+            result = getNumberOfSubBreeds(breed, breedFetcher);
+            System.out.println(breed + " has " + result + " sub breeds");
+        }
+        catch(BreedFetcher.BreedNotFoundException e){
+            System.out.println(e.getMessage());
+        }
     }
 
     /**
@@ -24,7 +30,7 @@ public class Main {
      * @return the number of sub breeds. Zero should be returned if there are no sub breeds
      * returned by the fetcher
      */
-    public static int getNumberOfSubBreeds(String breed, BreedFetcher breedFetcher) {
+    public static int getNumberOfSubBreeds(String breed, BreedFetcher breedFetcher) throws BreedFetcher.BreedNotFoundException {
         return breedFetcher.getSubBreeds(breed).size();
     }
 
